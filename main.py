@@ -10,7 +10,6 @@ import threading
 TOKEN = '9018972906:AAHwzFVnX5iV0NEemBFotpFEWqF5t9p38iU'
 bot = telebot.TeleBot(TOKEN)
 
-# 🇮🇷 دیکشنری ۷۵ کشور فارسی
 PERSIAN_TO_ENGLISH = {
     "ایران": "Iran", "آلمان": "Germany", "فرانسه": "France", "ایتالیا": "Italy",
     "ژاپن": "Japan", "چین": "China", "روسیه": "Russia", "ترکیه": "Turkey",
@@ -64,6 +63,10 @@ def get_country_info(country_name):
     currencies = data.get('currencies', [])
     currency = currencies[0] if currencies else 'نامشخص'
 
+    # کد دو حرفی کشور برای پرچم
+    country_code = data.get('ISO', {}).get('alpha2', '').lower()
+    flag_url = f"https://flagcdn.com/w320/{country_code}.png" if country_code else None
+
     timezones = data.get('timezoneNames', [])
     local_time = "نامشخص"
     if timezones:
@@ -78,7 +81,7 @@ def get_country_info(country_name):
     result += f"👥 جمعیت: {population:,}\n" if isinstance(population, int) else f"👥 جمعیت: {population}\n"
     result += f"💰 واحد پول: {currency}\n"
     result += f"🕒 ساعت محلی: {local_time}"
-    return result
+    return result, flag_url
 
 @bot.message_handler(commands=['start', 'help'])
 def send_welcome(message):
@@ -111,10 +114,23 @@ def send_list(message):
 @bot.message_handler(func=lambda message: True)
 def handle_country(message):
     msg = bot.reply_to(message, "🔍 در حال جستجو...")
-    info = get_country_info(message.text.strip())
-    bot.edit_message_text(chat_id=message.chat.id, message_id=msg.message_id, text=info)
+    info, flag_url = get_country_info(message.text.strip())
+    
+    if flag_url:
+        try:
+            bot.send_photo(
+                chat_id=message.chat.id,
+                photo=flag_url,
+                caption=info,
+                reply_to_message_id=message.message_id
+            )
+            bot.delete_message(chat_id=message.chat.id, message_id=msg.message_id)
+        except Exception:
+            bot.edit_message_text(chat_id=message.chat.id, message_id=msg.message_id, text=info)
+    else:
+        bot.edit_message_text(chat_id=message.chat.id, message_id=msg.message_id, text=info)
 
 if __name__ == "__main__":
     threading.Thread(target=run_flask).start()
-    print("✅ ربات کشورها (فارسی + انگلیسی) روشن شد!")
+    print("✅ ربات کشورها (با پرچم) روشن شد!")
     bot.infinity_polling()
