@@ -46,24 +46,22 @@ PERSIAN_TO_ENGLISH = {
     "اروگوئه": "Uruguay",
 }
 
-def is_persian(text):
-    return any('\u0600' <= c <= '\u06FF' for c in text)
-
 def get_country_info(country_name):
     name_clean = country_name.strip()
-    persian_mode = is_persian(name_clean)
 
-    if persian_mode and name_clean in PERSIAN_TO_ENGLISH:
+    if name_clean in PERSIAN_TO_ENGLISH:
         name_clean = PERSIAN_TO_ENGLISH[name_clean]
 
     try:
         c = CountryInfo(name_clean)
         data = c.info()
     except Exception:
-        if persian_mode:
-            return "❌ اطلاعاتی پیدا نشد. لطفاً نام کشور را به انگلیسی یا فارسی وارد کنید.\nمثال: Iran یا ایران"
-        else:
-            return "❌ Country not found. Please enter a valid English name (e.g., Iran)."
+        return (
+            "❌ اطلاعاتی پیدا نشد. لطفاً نام کشور را به انگلیسی یا فارسی وارد کنید.\n"
+            "مثال: Iran یا ایران\n\n"
+            "❌ Country not found. Please enter a valid name.\n"
+            "Example: Iran or ایران"
+        )
 
     capital = data.get('capital', 'Unknown')
     population = data.get('population', 'Unknown')
@@ -79,19 +77,20 @@ def get_country_info(country_name):
         except:
             pass
 
-    if persian_mode:
-        result = f"🌍 کشور: {country_name.capitalize()}\n"
-        result += f"🏛 پایتخت: {capital}\n"
-        result += f"👥 جمعیت: {population:,}\n" if isinstance(population, int) else f"👥 جمعیت: {population}\n"
-        result += f"💰 واحد پول: {currency}\n"
-        result += f"🕒 ساعت محلی: {local_time}"
-    else:
-        result = f"🌍 Country: {country_name.capitalize()}\n"
-        result += f"🏛 Capital: {capital}\n"
-        result += f"👥 Population: {population:,}\n" if isinstance(population, int) else f"👥 Population: {population}\n"
-        result += f"💰 Currency: {currency}\n"
-        result += f"🕒 Local Time: {local_time}"
+    pop_str = f"{population:,}" if isinstance(population, int) else str(population)
 
+    result = (
+        f"🌍 کشور: {name_clean.capitalize()}\n"
+        f"🏛 پایتخت: {capital}\n"
+        f"👥 جمعیت: {pop_str}\n"
+        f"💰 واحد پول: {currency}\n"
+        f"🕒 ساعت محلی: {local_time}\n\n"
+        f"🌍 Country: {name_clean.capitalize()}\n"
+        f"🏛 Capital: {capital}\n"
+        f"👥 Population: {pop_str}\n"
+        f"💰 Currency: {currency}\n"
+        f"🕒 Local Time: {local_time}"
+    )
     return result
 
 @bot.message_handler(commands=['start', 'help'])
@@ -100,15 +99,37 @@ def send_welcome(message):
         message,
         "سلام! 👋\n"
         "نام یک کشور را به انگلیسی یا فارسی بفرست (مثلاً Iran یا ایران).\n\n"
+        "📋 برای دیدن لیست کشورها: /list\n\n"
         "Hello! 👋\n"
-        "Send me a country name in English or Persian (e.g., Iran or ایران)."
+        "Send the name of a country in English or Persian (e.g., Iran).\n\n"
+        "📋 To view the list of countries: /list"
     )
+
+@bot.message_handler(commands=['list'])
+def send_list(message):
+    countries = list(PERSIAN_TO_ENGLISH.keys())
+    half = (len(countries) + 1) // 2
+    col1 = countries[:half]
+    col2 = countries[half:]
+
+    text = "📋 لیست کشورهای پشتیبانی‌شده (فارسی):\n\n"
+    for i in range(half):
+        left = col1[i]
+        right = col2[i] if i < len(col2) else ""
+        text += f"🔹 {left}"
+        if right:
+            text += f"   🔹 {right}"
+        text += "\n"
+
+    text += "\n💡 نام انگلیسی کشورها هم پشتیبانی می‌شه (مثلاً Iran)."
+    text += "\n\n📋 Supported countries (English names work too):\n"
+    text += "Example: Iran, Germany, Japan, Brazil, ..."
+    bot.reply_to(message, text)
 
 @bot.message_handler(func=lambda message: True)
 def handle_country(message):
-    text = message.text.strip()
-    msg = bot.reply_to(message, "🔍 در حال جستجو..." if is_persian(text) else "🔍 Searching...")
-    info = get_country_info(text)
+    msg = bot.reply_to(message, "🔍 در حال جستجو...\n🔍 Searching...")
+    info = get_country_info(message.text.strip())
     bot.edit_message_text(chat_id=message.chat.id, message_id=msg.message_id, text=info)
 
 if __name__ == "__main__":
