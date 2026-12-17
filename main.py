@@ -57,10 +57,8 @@ def get_country_info(country_name):
         data = c.info()
     except Exception:
         return (
-            "❌ اطلاعاتی پیدا نشد. لطفاً نام کشور را به انگلیسی یا فارسی وارد کنید.\n"
-            "مثال: Iran یا ایران\n\n"
-            "❌ Country not found. Please enter a valid name.\n"
-            "Example: Iran or ایران"
+            "❌ اطلاعاتی پیدا نشد. لطفاً نام کشور را درست وارد کنید.\n"
+            "❌ Country not found. Please enter a valid name."
         )
 
     capital = data.get('capital', 'Unknown')
@@ -80,15 +78,15 @@ def get_country_info(country_name):
     pop_str = f"{population:,}" if isinstance(population, int) else str(population)
 
     result = (
-        f"🌍 کشور: {name_clean.capitalize()}\n"
+        f"🌍 کشور: {country_name.capitalize()}\n"
+        f"🌍 Country: {name_clean.capitalize()}\n\n"
         f"🏛 پایتخت: {capital}\n"
+        f"🏛 Capital: {capital}\n\n"
         f"👥 جمعیت: {pop_str}\n"
+        f"👥 Population: {pop_str}\n\n"
         f"💰 واحد پول: {currency}\n"
-        f"🕒 ساعت محلی: {local_time}\n\n"
-        f"🌍 Country: {name_clean.capitalize()}\n"
-        f"🏛 Capital: {capital}\n"
-        f"👥 Population: {pop_str}\n"
-        f"💰 Currency: {currency}\n"
+        f"💰 Currency: {currency}\n\n"
+        f"🕒 ساعت محلی: {local_time}\n"
         f"🕒 Local Time: {local_time}"
     )
     return result
@@ -98,11 +96,12 @@ def send_welcome(message):
     bot.reply_to(
         message,
         "سلام! 👋\n"
-        "نام یک کشور را به انگلیسی یا فارسی بفرست (مثلاً Iran یا ایران).\n\n"
-        "📋 برای دیدن لیست کشورها: /list\n\n"
-        "Hello! 👋\n"
-        "Send the name of a country in English or Persian (e.g., Iran).\n\n"
-        "📋 To view the list of countries: /list"
+        "Hello! 👋\n\n"
+        "نام یک کشور را به انگلیسی یا فارسی بفرست.\n"
+        "Send a country name in English or Persian.\n\n"
+        "مثال / Example: ایران یا Iran\n\n"
+        "📋 لیست کشورها: /list\n"
+        "📋 Country list: /list"
     )
 
 @bot.message_handler(commands=['list'])
@@ -112,7 +111,8 @@ def send_list(message):
     col1 = countries[:half]
     col2 = countries[half:]
 
-    text = "📋 لیست کشورهای پشتیبانی‌شده (فارسی):\n\n"
+    text = "📋 لیست کشورهای پشتیبانی‌شده (فارسی):\n"
+    text += "📋 Supported countries (Persian):\n\n"
     for i in range(half):
         left = col1[i]
         right = col2[i] if i < len(col2) else ""
@@ -121,9 +121,9 @@ def send_list(message):
             text += f"   🔹 {right}"
         text += "\n"
 
-    text += "\n💡 نام انگلیسی کشورها هم پشتیبانی می‌شه (مثلاً Iran)."
-    text += "\n\n📋 Supported countries (English names work too):\n"
-    text += "Example: Iran, Germany, Japan, Brazil, ..."
+    text += "\n💡 نام انگلیسی کشورها هم پشتیبانی می‌شه (مثلاً Iran).\n"
+    text += "💡 English names are also supported (e.g., Iran).\n\n"
+    text += "📋 English names: Iran, Germany, Japan, Brazil, ..."
     bot.reply_to(message, text)
 
 @bot.message_handler(func=lambda message: True)
