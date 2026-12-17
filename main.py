@@ -106,24 +106,12 @@ def send_welcome(message):
 
 @bot.message_handler(commands=['list'])
 def send_list(message):
-    countries = list(PERSIAN_TO_ENGLISH.keys())
-    half = (len(countries) + 1) // 2
-    col1 = countries[:half]
-    col2 = countries[half:]
-
-    text = "📋 لیست کشورهای پشتیبانی‌شده (فارسی):\n"
-    text += "📋 Supported countries (Persian):\n\n"
-    for i in range(half):
-        left = col1[i]
-        right = col2[i] if i < len(col2) else ""
-        text += f"🔹 {left}"
-        if right:
-            text += f"   🔹 {right}"
-        text += "\n"
-
+    text = "📋 لیست کشورهای پشتیبانی‌شده:\n"
+    text += "📋 Supported countries:\n\n"
+    for fa, en in PERSIAN_TO_ENGLISH.items():
+        text += f"🔹 {fa} = {en}\n"
     text += "\n💡 نام انگلیسی کشورها هم پشتیبانی می‌شه (مثلاً Iran).\n"
-    text += "💡 English names are also supported (e.g., Iran).\n\n"
-    text += "📋 English names: Iran, Germany, Japan, Brazil, ..."
+    text += "💡 English names are also supported (e.g., Iran)."
     bot.reply_to(message, text)
 
 @bot.message_handler(func=lambda message: True)
